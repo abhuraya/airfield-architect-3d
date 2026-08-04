@@ -1,0 +1,984 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #eef3e9;
+  background: #11241f;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --ink: #17231f;
+  --cream: #f0efe2;
+  --muted: #a8b4ad;
+  --panel: rgba(15, 29, 26, 0.92);
+  --panel-soft: rgba(25, 41, 37, 0.88);
+  --line: rgba(226, 237, 224, 0.14);
+  --yellow: #f3bd4e;
+  --yellow-soft: #ffe49b;
+  --green: #70c28a;
+  --red: #d86549;
+  --blue: #75b7c9;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  min-width: 320px;
+  background: #11241f;
+  overscroll-behavior: none;
+}
+
+button {
+  font: inherit;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.game-shell {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  min-height: 320px;
+  overflow: hidden;
+  background: #91b6b9;
+}
+
+.airport-canvas {
+  position: absolute !important;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+}
+
+.tool-navigate .airport-canvas {
+  cursor: grab;
+}
+
+.tool-navigate .airport-canvas:active {
+  cursor: grabbing;
+}
+
+.game-shell:not(.tool-navigate) .airport-canvas {
+  cursor: crosshair;
+}
+
+.hud-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.top-bar {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
+  min-height: 68px;
+  display: grid;
+  grid-template-columns: minmax(220px, 0.95fr) auto minmax(260px, 0.85fr);
+  align-items: center;
+  gap: 18px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: rgba(13, 27, 24, 0.91);
+  box-shadow: 0 14px 48px rgba(5, 14, 12, 0.26);
+  backdrop-filter: blur(18px);
+  pointer-events: auto;
+}
+
+.brand-block,
+.airport-stats,
+.time-controls,
+.speed-buttons {
+  display: flex;
+  align-items: center;
+}
+
+.brand-block {
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 43px;
+  height: 43px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 21px;
+  box-shadow: inset 0 0 0 1px rgba(34, 40, 28, 0.2);
+}
+
+.brand-block div:last-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.brand-block strong {
+  overflow: hidden;
+  color: #f7f7ed;
+  font-size: 13px;
+  font-weight: 850;
+  letter-spacing: 0.09em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.brand-block span,
+.stat-block span,
+.game-clock span,
+.panel-title span,
+.drawer-header span,
+.drawer-summary span,
+.mission-heading span {
+  color: #93a49b;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+}
+
+.airport-stats {
+  justify-content: center;
+  gap: clamp(15px, 3vw, 36px);
+}
+
+.stat-block {
+  min-width: 76px;
+  display: grid;
+  gap: 4px;
+  padding-left: clamp(10px, 2vw, 22px);
+  border-left: 1px solid var(--line);
+}
+
+.stat-block strong {
+  color: #f4f3e6;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.time-controls {
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.game-clock {
+  display: grid;
+  gap: 2px;
+  padding-right: 12px;
+  text-align: right;
+}
+
+.game-clock strong {
+  color: var(--yellow-soft);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 16px;
+}
+
+.speed-buttons {
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.speed-buttons button,
+.reset-button {
+  min-width: 35px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #aebbb4;
+  font-size: 11px;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.speed-buttons button:hover,
+.speed-buttons button.active {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.reset-button {
+  min-width: 38px;
+  border: 1px solid var(--line);
+  font-size: 18px;
+}
+
+.reset-button:hover {
+  border-color: rgba(243, 189, 78, 0.5);
+  color: var(--yellow);
+}
+
+.left-dock {
+  position: absolute;
+  top: 96px;
+  left: max(10px, env(safe-area-inset-left));
+  display: grid;
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--panel);
+  box-shadow: 0 14px 38px rgba(6, 14, 12, 0.24);
+  backdrop-filter: blur(16px);
+  pointer-events: auto;
+}
+
+.left-dock button {
+  width: 62px;
+  min-height: 58px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 3px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: #99a79f;
+  cursor: pointer;
+}
+
+.left-dock button > span {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.left-dock button small {
+  font-size: 9px;
+  font-weight: 750;
+}
+
+.left-dock button:hover,
+.left-dock button.active {
+  border-color: rgba(243, 189, 78, 0.26);
+  background: rgba(243, 189, 78, 0.12);
+  color: var(--yellow);
+}
+
+.mission-card {
+  position: absolute;
+  top: 98px;
+  right: max(12px, env(safe-area-inset-right));
+  width: 220px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: rgba(15, 30, 27, 0.87);
+  box-shadow: 0 12px 34px rgba(7, 16, 14, 0.2);
+  backdrop-filter: blur(14px);
+  pointer-events: auto;
+}
+
+.mission-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mission-heading strong {
+  color: var(--yellow);
+  font-family: monospace;
+  font-size: 11px;
+}
+
+.mission-card p {
+  margin: 8px 0 10px;
+  color: #f1f3ea;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.mission-card small {
+  display: block;
+  margin-top: 7px;
+  color: #93a49b;
+  font-size: 9px;
+}
+
+.progress-track {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #d9973d, var(--yellow));
+  transition: width 320ms ease;
+}
+
+.build-panel {
+  position: absolute;
+  left: max(84px, calc(env(safe-area-inset-left) + 84px));
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  min-height: 130px;
+  display: grid;
+  grid-template-columns: 175px minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: 0 18px 60px rgba(5, 13, 11, 0.34);
+  backdrop-filter: blur(18px);
+  pointer-events: auto;
+}
+
+.panel-title {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 9px;
+  border-right: 1px solid var(--line);
+}
+
+.panel-title strong {
+  color: #eef1e8;
+  font-size: 13px;
+}
+
+.navigate {
+  min-height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #b5c0ba;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.navigate:hover,
+.navigate.active {
+  border-color: rgba(243, 189, 78, 0.48);
+  background: rgba(243, 189, 78, 0.14);
+  color: var(--yellow);
+}
+
+.build-tools {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(92px, 1fr));
+  gap: 6px;
+}
+
+.build-tools > button {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.045);
+  color: #bec8c2;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+}
+
+.build-tools > button:hover {
+  border-color: rgba(243, 189, 78, 0.26);
+  background: rgba(255, 255, 255, 0.075);
+  transform: translateY(-2px);
+}
+
+.build-tools > button.active {
+  border-color: var(--yellow);
+  background: rgba(243, 189, 78, 0.17);
+  color: var(--yellow-soft);
+}
+
+.build-tools > button.unaffordable {
+  opacity: 0.55;
+}
+
+.tool-icon {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.075);
+  color: var(--yellow);
+  font-size: 17px;
+}
+
+.tool-copy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.tool-copy strong {
+  overflow: hidden;
+  font-size: 10px;
+  text-overflow: ellipsis;
+}
+
+.tool-copy small {
+  color: #85968d;
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+.undo-button {
+  width: 46px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: transparent;
+  color: #aebbb4;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.undo-button span {
+  font-size: 7px;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.undo-button:hover:not(:disabled) {
+  color: var(--yellow);
+  border-color: rgba(243, 189, 78, 0.4);
+}
+
+.undo-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.management-panel {
+  position: absolute;
+  top: 96px;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: min(430px, calc(100vw - 100px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: 0 22px 70px rgba(5, 13, 11, 0.4);
+  backdrop-filter: blur(20px);
+  pointer-events: auto;
+  animation: drawer-in 220ms ease both;
+}
+
+@keyframes drawer-in {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.drawer-header h2 {
+  margin: 5px 0 0;
+  color: #f2f4ec;
+  font-size: 22px;
+  letter-spacing: -0.035em;
+}
+
+.drawer-header button {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: #b3beb8;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.drawer-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.drawer-summary div {
+  display: grid;
+  gap: 4px;
+  padding: 13px 20px;
+}
+
+.drawer-summary div + div {
+  border-left: 1px solid var(--line);
+}
+
+.drawer-summary strong {
+  color: var(--yellow-soft);
+  font-size: 14px;
+}
+
+.flight-list,
+.staff-list {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px;
+}
+
+.flight-card {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.flight-time,
+.flight-route,
+.staff-copy,
+.staff-count {
+  display: grid;
+}
+
+.flight-time {
+  gap: 3px;
+}
+
+.flight-time strong {
+  color: var(--yellow-soft);
+  font-family: monospace;
+  font-size: 14px;
+}
+
+.flight-time span,
+.flight-route span,
+.staff-copy span,
+.staff-copy small,
+.staff-count span {
+  color: #8fa097;
+  font-size: 9px;
+}
+
+.flight-route {
+  min-width: 0;
+  gap: 4px;
+}
+
+.flight-route strong {
+  overflow: hidden;
+  color: #edf0e8;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-chip {
+  padding: 5px 7px;
+  border-radius: 999px;
+  background: rgba(117, 183, 201, 0.14);
+  color: #a9d4df;
+  font-size: 8px;
+  font-weight: 800;
+}
+
+.status-chip.boarding { background: rgba(243, 189, 78, 0.16); color: #f8d986; }
+.status-chip.arriving { background: rgba(112, 194, 138, 0.15); color: #a9e0ba; }
+.status-chip.delayed { background: rgba(216, 101, 73, 0.16); color: #efaa98; }
+
+.primary-action {
+  min-height: 50px;
+  margin: 10px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.primary-action:hover {
+  background: #ffd576;
+}
+
+.staff-card {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 9px;
+  border-bottom: 1px solid var(--line);
+}
+
+.staff-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(243, 189, 78, 0.12);
+  color: var(--yellow);
+}
+
+.staff-copy {
+  min-width: 0;
+  gap: 3px;
+}
+
+.staff-copy strong {
+  color: #edf1e8;
+  font-size: 12px;
+}
+
+.staff-count {
+  gap: 1px;
+  text-align: center;
+}
+
+.staff-count strong {
+  color: var(--yellow-soft);
+  font-size: 17px;
+}
+
+.staff-card button {
+  min-height: 33px;
+  padding: 0 11px;
+  border: 1px solid rgba(243, 189, 78, 0.4);
+  border-radius: 9px;
+  background: rgba(243, 189, 78, 0.09);
+  color: var(--yellow-soft);
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.placement-hint {
+  position: absolute;
+  top: 97px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 350px);
+  padding: 9px 10px 9px 13px;
+  border: 1px solid rgba(243, 189, 78, 0.38);
+  border-radius: 999px;
+  background: rgba(18, 33, 29, 0.88);
+  color: #c1cbc5;
+  font-size: 9px;
+  transform: translateX(-50%);
+  backdrop-filter: blur(14px);
+  pointer-events: auto;
+}
+
+.placement-hint strong {
+  color: var(--yellow-soft);
+}
+
+.placement-hint button {
+  min-height: 27px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 9px;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: 0 0 0 5px rgba(243, 189, 78, 0.13);
+  animation: pulse 1.25s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% { opacity: 0.48; transform: scale(0.75); }
+}
+
+.game-notice {
+  position: absolute;
+  left: 50%;
+  bottom: 160px;
+  max-width: min(440px, calc(100vw - 40px));
+  padding: 11px 15px;
+  border: 1px solid rgba(243, 189, 78, 0.34);
+  border-radius: 12px;
+  background: rgba(15, 29, 26, 0.92);
+  color: #f6e3ad;
+  font-size: 10px;
+  font-weight: 750;
+  text-align: center;
+  transform: translateX(-50%);
+  box-shadow: 0 14px 40px rgba(4, 11, 9, 0.3);
+  animation: notice-in 220ms ease both;
+}
+
+@keyframes notice-in {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.orientation-tip {
+  display: none;
+}
+
+@media (max-width: 1050px) {
+  .top-bar {
+    grid-template-columns: minmax(180px, 0.8fr) auto minmax(245px, 0.8fr);
+    gap: 10px;
+  }
+
+  .hide-compact {
+    display: none;
+  }
+
+  .build-panel {
+    grid-template-columns: 145px minmax(0, 1fr) auto;
+  }
+
+  .build-tools {
+    overflow-x: auto;
+    grid-template-columns: repeat(6, 96px);
+    padding-bottom: 2px;
+  }
+}
+
+@media (max-width: 760px) {
+  .top-bar {
+    min-height: 58px;
+    grid-template-columns: minmax(145px, 1fr) auto;
+    padding: 6px 8px;
+    border-radius: 14px;
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 17px;
+  }
+
+  .brand-block strong {
+    font-size: 10px;
+  }
+
+  .brand-block span,
+  .game-clock span {
+    font-size: 7px;
+  }
+
+  .airport-stats,
+  .game-clock,
+  .reset-button,
+  .mission-card {
+    display: none;
+  }
+
+  .speed-buttons button {
+    min-width: 31px;
+    height: 30px;
+  }
+
+  .left-dock {
+    top: 78px;
+    border-radius: 13px;
+  }
+
+  .left-dock button {
+    width: 50px;
+    min-height: 49px;
+  }
+
+  .left-dock button > span {
+    font-size: 17px;
+  }
+
+  .left-dock button small {
+    font-size: 8px;
+  }
+
+  .build-panel {
+    left: max(68px, calc(env(safe-area-inset-left) + 68px));
+    min-height: 105px;
+    grid-template-columns: 112px minmax(0, 1fr) 37px;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 15px;
+  }
+
+  .panel-title {
+    padding: 5px;
+  }
+
+  .panel-title strong {
+    font-size: 10px;
+  }
+
+  .build-tools {
+    grid-template-columns: repeat(6, 82px);
+    gap: 4px;
+  }
+
+  .build-tools > button {
+    gap: 5px;
+    padding: 6px;
+    border-radius: 10px;
+  }
+
+  .tool-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 14px;
+  }
+
+  .tool-copy strong {
+    font-size: 9px;
+  }
+
+  .undo-button {
+    width: 37px;
+  }
+
+  .management-panel {
+    top: 78px;
+    width: min(390px, calc(100vw - 78px));
+  }
+
+  .drawer-header {
+    padding: 13px 14px 10px;
+  }
+
+  .drawer-header h2 {
+    margin-top: 2px;
+    font-size: 17px;
+  }
+
+  .drawer-summary div {
+    padding: 9px 14px;
+  }
+
+  .flight-list,
+  .staff-list {
+    padding: 5px 9px;
+  }
+
+  .flight-card,
+  .staff-card {
+    padding-block: 9px;
+  }
+
+  .placement-hint {
+    top: 78px;
+    left: calc(50% + 28px);
+    max-width: calc(100vw - 150px);
+    padding-block: 7px;
+  }
+
+  .placement-hint > span:not(.pulse-dot) {
+    display: none;
+  }
+
+  .game-notice {
+    bottom: 125px;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+  .orientation-tip {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    display: block;
+    width: max-content;
+    max-width: calc(100vw - 30px);
+    padding: 10px 14px;
+    border: 1px solid rgba(243, 189, 78, 0.38);
+    border-radius: 999px;
+    background: rgba(15, 29, 26, 0.9);
+    color: var(--yellow-soft);
+    font-size: 10px;
+    font-weight: 750;
+    text-align: center;
+    transform: translateX(-50%);
+    pointer-events: auto;
+  }
+
+  .build-panel {
+    left: max(12px, env(safe-area-inset-left));
+    bottom: 60px;
+    grid-template-columns: 1fr;
+  }
+
+  .build-title,
+  .undo-button {
+    display: none;
+  }
+
+  .build-tools {
+    grid-template-columns: repeat(6, 90px);
+  }
+
+  .game-notice {
+    bottom: 185px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
